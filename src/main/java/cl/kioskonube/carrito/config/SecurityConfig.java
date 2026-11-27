@@ -9,10 +9,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Filtro de seguridad: cada petición debe traer un JWT válido emitido por Amazon Cognito.
- * El carrito lo pueden usar los roles CLIENTE y ADMIN; cada usuario solo ve su propio carrito.
- */
+/** Filtro de seguridad: valida el JWT de Amazon Cognito y convierte sus grupos en roles. */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -31,13 +28,11 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Convierte los grupos de Cognito en roles de Spring: ADMIN -> ROLE_ADMIN, CLIENTE -> ROLE_CLIENTE. */
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter grupos = new JwtGrantedAuthoritiesConverter();
         grupos.setAuthoritiesClaimName("cognito:groups");
         grupos.setAuthorityPrefix("ROLE_");
-
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(grupos);
         return converter;

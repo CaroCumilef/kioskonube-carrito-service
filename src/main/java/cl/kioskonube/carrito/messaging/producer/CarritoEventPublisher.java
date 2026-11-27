@@ -9,9 +9,7 @@ import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
-/**
- * Productor del carrito-service. Única clase que conoce RabbitTemplate.
- */
+/** Productor RabbitMQ del checkout (flujo transaccional). */
 @Component
 public class CarritoEventPublisher {
 
@@ -25,14 +23,12 @@ public class CarritoEventPublisher {
         this.props = props;
     }
 
-    /** Si falla, lanza excepción y la transacción se revierte (el carrito no se vacía). */
     public void publicarCheckout(CarritoCheckoutEvent evento) {
         try {
             rabbitTemplate.convertAndSend(props.carrito().exchange(), props.carrito().routingKey(), evento);
-            log.info("Evento carrito.checkout publicado cliente={} items={}",
-                    evento.clienteEmail(), evento.items().size());
+            log.info("[rabbitmq] carrito.checkout publicado cliente={} items={}", evento.clienteEmail(), evento.items().size());
         } catch (AmqpException e) {
-            log.error("No se pudo publicar carrito.checkout cliente={}: {}", evento.clienteEmail(), e.getMessage());
+            log.error("[rabbitmq] No se pudo publicar carrito.checkout cliente={}: {}", evento.clienteEmail(), e.getMessage());
             throw new PublicacionException("No se pudo enviar la compra a RabbitMQ", e);
         }
     }

@@ -11,9 +11,7 @@ import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/**
- * Línea del carrito de un usuario. El propietario es el "sub" del JWT de Cognito.
- */
+/** Línea del carrito de un usuario. El propietario es el "sub" del JWT de Cognito. */
 @Entity
 @Table(name = "carrito_items",
         uniqueConstraints = @UniqueConstraint(columnNames = {"propietario", "producto_id"}))
@@ -42,7 +40,6 @@ public class CarritoItem {
     private Instant fechaActualizacion;
 
     protected CarritoItem() {
-        // requerido por JPA
     }
 
     public CarritoItem(String propietario, Long productoId, String nombreProducto,

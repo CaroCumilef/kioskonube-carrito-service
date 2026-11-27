@@ -19,10 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Carrito del usuario autenticado. El dueño del carrito sale del JWT ("sub"),
- * así un usuario nunca puede ver ni modificar el carrito de otro.
- */
+/** Carrito del usuario autenticado: el dueño sale del JWT ("sub"). */
 @RestController
 @RequestMapping("/carrito")
 public class CarritoController {
@@ -39,8 +36,7 @@ public class CarritoController {
     }
 
     @PostMapping("/items")
-    public CarritoResponse agregar(@AuthenticationPrincipal Jwt jwt,
-                                   @Valid @RequestBody AgregarItemRequest request) {
+    public CarritoResponse agregar(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody AgregarItemRequest request) {
         return service.agregar(jwt.getSubject(), request);
     }
 
@@ -56,11 +52,8 @@ public class CarritoController {
         return ResponseEntity.noContent().build();
     }
 
-    /** 202 Accepted: la orden se crea de forma asíncrona en ordenes-service vía RabbitMQ */
     @PostMapping("/checkout")
-    public ResponseEntity<CheckoutResponse> checkout(@AuthenticationPrincipal Jwt jwt,
-                                                     @Valid @RequestBody CheckoutRequest request) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(service.checkout(jwt.getSubject(), request.clienteEmail()));
+    public ResponseEntity<CheckoutResponse> checkout(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CheckoutRequest request) {
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(service.checkout(jwt.getSubject(), request.clienteEmail()));
     }
 }

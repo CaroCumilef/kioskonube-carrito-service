@@ -13,7 +13,7 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
-        default_schema: carrito     # schema propio de este microservicio
+        default_schema: carrito
         hbm2ddl:
           create_namespaces: true
 
@@ -23,7 +23,22 @@ spring:
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
 
-  # Seguridad: el JWT lo emite Amazon Cognito (IDaaS)
+  # ---------------- Cliente Kafka (PRODUCTOR de analítica) ----------------
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: cl.kioskonube.carrito.messaging.kafka.JsonEventoSerializer
+      acks: all
+      retries: 5
+      compression-type: lz4
+      properties:
+        enable.idempotence: true
+        linger.ms: 10
+        request.timeout.ms: 10000
+        delivery.timeout.ms: 30000
+        max.block.ms: 5000
+
   security:
     oauth2:
       resourceserver:
@@ -33,9 +48,13 @@ spring:
 server:
   port: 8082
 
-# Nombres de mensajería centralizados
 kioskonube:
+  # RabbitMQ: flujo transaccional (checkout -> ordenes-service)
   mensajeria:
-    carrito:                      # lo que este servicio PUBLICA (lo consume ordenes-service)
+    carrito:
       exchange: carrito.exchange
       routing-key: carrito.checkout
+  # Kafka: flujo analítico (clickstream -> analytics-service)
+  kafka:
+    topicos:
+      navegacion: kioskonube.navegacion

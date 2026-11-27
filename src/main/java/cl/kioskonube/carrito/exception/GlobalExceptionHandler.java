@@ -18,18 +18,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> cuerpoInvalido(MethodArgumentNotValidException ex) {
         List<String> detalles = ex.getBindingResult().getFieldErrors().stream()
-                .map(e -> e.getField() + ": " + e.getDefaultMessage())
-                .sorted()
-                .toList();
+                .map(e -> e.getField() + ": " + e.getDefaultMessage()).sorted().toList();
         return construir(HttpStatus.BAD_REQUEST, "Datos de entrada inválidos", detalles);
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ErrorResponse> parametroInvalido(HandlerMethodValidationException ex) {
         List<String> detalles = ex.getAllErrors().stream()
-                .map(e -> String.valueOf(e.getDefaultMessage()))
-                .sorted()
-                .toList();
+                .map(e -> String.valueOf(e.getDefaultMessage())).sorted().toList();
         return construir(HttpStatus.BAD_REQUEST, "Parámetros inválidos", detalles);
     }
 
@@ -59,7 +55,6 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ErrorResponse> construir(HttpStatus status, String mensaje, List<String> detalles) {
-        return ResponseEntity.status(status)
-                .body(new ErrorResponse(Instant.now(), status.value(), mensaje, detalles));
+        return ResponseEntity.status(status).body(new ErrorResponse(Instant.now(), status.value(), mensaje, detalles));
     }
 }

@@ -1,15 +1,5 @@
-# kioskonube-carrito-service
+# kioskonube-carrito-service (puerto 8082)
 
-Microservicio de carrito de KioskoNube (puerto 8082).
-
-- Guarda el carrito de cada usuario (identificado por el `sub` del JWT de Cognito) en PostgreSQL (RDS), schema `carrito`.
-- `POST /carrito/checkout` publica el evento `carrito.checkout` en `carrito.exchange` (topic).
-  ordenes-service lo consume desde `ordenes.checkout.queue` y crea la orden.
-
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | /carrito | Ver mi carrito |
-| POST | /carrito/items | Agregar producto |
-| DELETE | /carrito/items/{productoId} | Quitar una unidad |
-| DELETE | /carrito | Vaciar carrito |
-| POST | /carrito/checkout | Confirmar compra (publica en RabbitMQ) |
+- RabbitMQ: `POST /carrito/checkout` publica `carrito.checkout` en `carrito.exchange` (lo consume ordenes-service).
+- Kafka: cada acción publica un evento en el tópico `kioskonube.navegacion` (CARRITO_AGREGADO, CARRITO_QUITADO, CHECKOUT),
+  con key = usuarioId, para que analytics-service calcule métricas y recomendaciones.
